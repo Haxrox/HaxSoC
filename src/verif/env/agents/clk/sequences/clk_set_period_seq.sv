@@ -4,17 +4,16 @@ class clk_set_period_seq extends uvm_sequence #(clk_seq_item);
   rand int unsigned clk_period_ns;
 
   extern function new(string name = "clk_set_period_seq");
-  extern virtual task body(uvm_phase phase);
+  extern virtual task body();
 endclass : clk_set_period_seq
 
 function clk_set_period_seq::new(string name = "clk_set_period_seq");
   super.new(name);
 endfunction : new
 
-task clk_set_period_seq::body(uvm_phase phase);
+task clk_set_period_seq::body();
   clk_seq_item item;
 
-  super.body();
   item = clk_seq_item::type_id::create("item");
 
   start_item(item);
