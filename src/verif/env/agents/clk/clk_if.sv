@@ -50,6 +50,10 @@ interface clk_if #( )
   endfunction : set_clk_period
 
   task automatic wait_cycles(int num_cycles);
-    repeat (num_cycles) @(posedge clk_out);
+    if (clk_en_latch == 1'b0) begin
+      repeat (num_cycles) #(clk_half_period * 2);
+    end else begin
+      repeat (num_cycles) @(posedge clk_out);
+    end
   endtask : wait_cycles
 endinterface : clk_if
