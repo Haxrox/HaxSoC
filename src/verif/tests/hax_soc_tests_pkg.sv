@@ -4,9 +4,17 @@ package hax_soc_tests_pkg;
   import uvm_pkg::*;
 
   /* HaxSoC */
+  import hax_log_pkg::*;
   import hax_soc_env_pkg::*;
+  import hax_soc_sequence_pkg::*;
 
-  /* Tests */
+  /* Clk Sequences */
+  import clk_seq_pkg::*;
+
+  /* Base tests */
   `include "base/hax_soc_base_test.sv"
+
+  /* Clk tests */
+  `include "clk_agent_test.sv"
 
 endpackage : hax_soc_tests_pkg

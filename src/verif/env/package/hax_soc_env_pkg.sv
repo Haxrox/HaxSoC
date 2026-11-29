@@ -4,6 +4,11 @@ package hax_soc_env_pkg;
   import uvm_pkg::*;
 
   /* HaxSoC */
+  import hax_log_pkg::*;
+
+  import clk_agent_pkg::*;
+
+  /* HaxSoC */
   `include "hax_soc_env.sv"
 
 endpackage : hax_soc_env_pkg

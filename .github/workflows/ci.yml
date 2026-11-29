@@ -130,7 +130,7 @@ jobs:
       matrix:
         TOP_MODULE: *top_modules
         TYPE: ["UVM"]
-        TEST: ["hax_soc_base_test"]
+        TEST: ["hax_soc_base_test", "clk_agent_test", "clk_agent_exploration_test"]
         VERILATOR_VERSION: *verilator_versions
     steps:
       - uses: actions/checkout@v7
@@ -163,7 +163,7 @@ jobs:
         run: sudo apt-get update
 
       - name: Install Dependencies
-        run: sudo apt-get install -y make ccache
+        run: sudo apt-get install -y make ccache z3
 
       - name: Debug
         if: ${{ env.ACTION_STEP_DEBUG || runner.debug == '1' }}
