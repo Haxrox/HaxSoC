@@ -118,13 +118,14 @@ OUTPUT_BASE_DIR = output
 LOGS_BASE_DIR = logs
 OUTPUT_DIR = $(OUTPUT_BASE_DIR)/$(TOP_MODULE)/$(TYPE_NORM)
 LOGS_DIR = $(LOGS_BASE_DIR)/$(TOP_MODULE)/$(TYPE_NORM)
+VERILATOR_OUTPUT_DIR = $(OUTPUT_DIR)/verilator
 CLEAN_DIRS := obj_dir
 
 ifeq ($(SV_TOP),)
 CLEAN_DIRS += $(OUTPUT_BASE_DIR) $(LOGS_BASE_DIR)
 CLEAN_MSG  := "CLEAN: ALL"
 else ifeq ($(TYPE_NORM),)
-CLEAN_DIRS += $(OUTPUT_DIR)/$(TOP_MODULE) $(LOGS_DIR)/$(TOP_MODULE)
+CLEAN_DIRS += $(OUTPUT_BASE_DIR)/$(TOP_MODULE) $(LOGS_BASE_DIR)/$(TOP_MODULE)
 CLEAN_MSG  := "CLEAN: $(SV_TOP) (ALL)"
 else
 CLEAN_DIRS += $(OUTPUT_DIR) $(LOGS_DIR)
@@ -137,7 +138,7 @@ endif
 NPROC ?= 1
 DUMP ?= 1
 TEST ?=
-PLUSARGS ?=
+PLUSARGS ?= +UVM_NO_RELNOTES
 
 # --timing \
 #	--debug \
@@ -151,11 +152,11 @@ VERILATOR_FLAGS += \
 	$(addprefix -f ,$(RTL_PLUSARGS)) \
 	$(addprefix -f ,$(FILELISTS))
 
-DUMP_FILE := $(LOGS_DIR)/$(SV_TOP).vcd
+DUMP_FILE := $(OUTPUT_DIR)/$(SV_TOP).fst
 RUN_PLUSARGS := $(PLUSARGS)
 ifneq ($(TYPE_NORM),RTL)
   ifeq ($(DUMP),1)
-    VERILATOR_FLAGS += --trace --trace-structs
+    VERILATOR_FLAGS += --trace-fst --trace-structs
     RUN_PLUSARGS += +DUMP +DUMP_FILE=$(DUMP_FILE)
   endif
 endif
@@ -193,12 +194,12 @@ lint: check_vars
 build: check_vars
 ifeq ($(TYPE_NORM),RTL)
 	@$(echo_info) "ELABORATE: $(SV_TOP) ($(TYPE_NORM))"
-	@mkdir -p $(OUTPUT_DIR) $(LOGS_DIR)
-	@$(VERILATOR) --cc $(VERILATOR_FLAGS) -Mdir $(OUTPUT_DIR) 2>&1 | tee $(LOGS_DIR)/verilate.log $(COLORIZE_LOG)
+	@mkdir -p $(VERILATOR_OUTPUT_DIR) $(LOGS_DIR)
+	@$(VERILATOR) --cc $(VERILATOR_FLAGS) -Mdir $(VERILATOR_OUTPUT_DIR) 2>&1 | tee $(LOGS_DIR)/verilate.log $(COLORIZE_LOG)
 else
 	@$(echo_info) "VERILATE: $(SV_TOP) ($(TYPE_NORM))"
-	@mkdir -p $(OUTPUT_DIR) $(LOGS_DIR)
-	@$(VERILATOR) --binary $(VERILATOR_FLAGS) -Mdir $(OUTPUT_DIR) 2>&1 | tee $(LOGS_DIR)/verilate.log $(COLORIZE_LOG)
+	@mkdir -p $(VERILATOR_OUTPUT_DIR) $(LOGS_DIR)
+	@$(VERILATOR) --binary $(VERILATOR_FLAGS) -Mdir $(VERILATOR_OUTPUT_DIR) 2>&1 | tee $(LOGS_DIR)/verilate.log $(COLORIZE_LOG)
 endif
 
 run: check_vars
@@ -206,11 +207,12 @@ ifeq ($(TYPE_NORM),RTL)
 	@$(echo_error) "TYPE=RTL is elaborate-only and cannot be run. Pass TYPE=TB or TYPE=UVM."
 	@exit 1
 else
-	@$(MAKE) --no-print-directory build TOP_MODULE=$(TOP_MODULE) TYPE=$(TYPE_NORM) COLOR=$(COLOR) DUMP=$(DUMP) NPROC=$(NPROC)
+# 	@$(MAKE) --no-print-directory build TOP_MODULE=$(TOP_MODULE) TYPE=$(TYPE_NORM) COLOR=$(COLOR) DUMP=$(DUMP) NPROC=$(NPROC)
 	@$(echo_info) "RUN: $(SV_TOP) ($(TYPE_NORM)) $(if $(strip $(RUN_PLUSARGS)),[$(strip $(RUN_PLUSARGS))],)"
+	@$(echo_info) " CMD: ./$(VERILATOR_OUTPUT_DIR)/V$(SV_TOP) $(RUN_PLUSARGS)"
 	@mkdir -p $(LOGS_DIR)
-	@chmod +x $(OUTPUT_DIR)/V$(SV_TOP)
-	@rc=0; stdbuf -oL ./$(OUTPUT_DIR)/V$(SV_TOP) $(RUN_PLUSARGS) 2>&1 | tee $(LOGS_DIR)/run.log $(COLORIZE_LOG) || rc=$$?; \
+	@chmod +x $(VERILATOR_OUTPUT_DIR)/V$(SV_TOP)
+	@rc=0; stdbuf -oL ./$(VERILATOR_OUTPUT_DIR)/V$(SV_TOP) $(RUN_PLUSARGS) 2>&1 | tee $(LOGS_DIR)/run.log $(COLORIZE_LOG) || rc=$$?; \
 	if [ $$rc -ne 0 ] || grep -Eq '^UVM_(ERROR|FATAL)([[:space:]]+[^:]|[[:space:]]*:[[:space:]]*[1-9])' $(LOGS_DIR)/run.log; then \
 		$(echo_error) "RUN ERROR: $(SV_TOP) ($(TYPE_NORM))"; \
 		status=1; \
