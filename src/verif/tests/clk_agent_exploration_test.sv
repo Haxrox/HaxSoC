@@ -1,16 +1,16 @@
-class clk_agent_test extends hax_soc_base_test;
-  `uvm_component_utils(clk_agent_test)
+class clk_agent_exploration_test extends hax_soc_base_test;
+  `uvm_component_utils(clk_agent_exploration_test)
 
-  extern function new(string name = "clk_agent_test", uvm_component parent = null);
+  extern function new(string name = "clk_agent_exploration_test", uvm_component parent = null);
   extern task run_phase(uvm_phase phase);
 
-endclass : clk_agent_test
+endclass : clk_agent_exploration_test
 
-function clk_agent_test::new(string name = "clk_agent_test", uvm_component parent = null);
+function clk_agent_exploration_test::new(string name = "clk_agent_exploration_test", uvm_component parent = null);
   super.new(name, parent);
 endfunction : new
 
-task clk_agent_test::run_phase(uvm_phase phase);
+task clk_agent_exploration_test::run_phase(uvm_phase phase);
   clk_exploration_seq seq;
 
   super.run_phase(phase);
