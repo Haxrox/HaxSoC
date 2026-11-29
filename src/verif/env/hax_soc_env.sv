@@ -45,7 +45,7 @@ function void hax_soc_env::build_phase(uvm_phase phase);
 
   m_clk_agent.cfg = clk_agent_cfg::type_id::create("clk_agent_cfg");
   m_clk_agent.cfg.is_active = m_clk_agent_active_passive;
-  m_clk_agent.cfg.clk_period = 10ps;
+  m_clk_agent.cfg.clk_period = 1000ps;
 endfunction : build_phase
 
 function void hax_soc_env::connect_phase(uvm_phase phase);

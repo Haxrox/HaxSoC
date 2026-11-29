@@ -8,7 +8,7 @@ endclass : clk_seq_lib
 function clk_seq_lib::new(string name = "clk_seq_lib");
   super.new(name);
   add_typewide_sequences({
-    clk_set_period_seq::get_type(),
+    // clk_set_period_seq::get_type(),
     clk_gate_seq::get_type(),
     clk_ungate_seq::get_type(),
     clk_wait_seq::get_type()

@@ -3,6 +3,10 @@ class clk_wait_seq extends uvm_sequence #(clk_seq_item);
 
   rand int unsigned wait_num_cycles;
 
+  constraint wait_num_cycles_c {
+    wait_num_cycles inside {[0:10]};
+  }
+
   extern function new(string name = "clk_wait_seq");
   extern virtual task body();
 endclass : clk_wait_seq

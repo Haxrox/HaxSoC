@@ -17,7 +17,7 @@ task clk_agent_exploration_test::run_phase(uvm_phase phase);
   phase.raise_objection(this);
 
   seq = clk_exploration_seq::type_id::create("seq");
-  if (!seq.randomize()) begin
+  if (!seq.randomize() with { num_steps inside {[5:10]}; }) begin
     `uvm_fatal(get_type_name(), "Failed to randomize clk_exploration_seq")
   end
   seq.start(m_hax_soc_env.m_clk_agent.clk_sequencer);

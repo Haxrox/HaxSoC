@@ -4,7 +4,7 @@ interface clk_if #( )
   output logic clk_out
 
 );
-  realtime clk_half_period = 5ps;
+  realtime clk_half_period = 1000ps;
   logic gen_clk = 1'b0;
   logic is_active = 1'b1;
   logic clk_en = 1'b1;
@@ -50,7 +50,7 @@ interface clk_if #( )
   endfunction : set_clk_period
 
   task automatic wait_cycles(int num_cycles);
-    if (clk_en_latch == 1'b0) begin
+    if (clk_en == 1'b0) begin
       repeat (num_cycles) #(clk_half_period * 2);
     end else begin
       repeat (num_cycles) @(posedge clk_out);

@@ -37,12 +37,15 @@ task clk_driver::drive_item(input clk_seq_item item);
   case (item.cmd)
     CLK_CMD_SET: begin
       clk_vif.clk_half_period = item.clk_period / 2;
+      void'(clk_vif.wait_cycles(1));
     end
     CLK_CMD_UNGATE: begin
       void'(clk_vif.start());
+      void'(clk_vif.wait_cycles(1));
     end
     CLK_CMD_GATE: begin
       void'(clk_vif.stop());
+      void'(clk_vif.wait_cycles(1));
     end
     CLK_CMD_WAIT: begin
       void'(clk_vif.wait_cycles(item.wait_num_cycles));

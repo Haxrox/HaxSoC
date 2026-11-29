@@ -1,7 +1,7 @@
 class clk_set_period_seq extends uvm_sequence #(clk_seq_item);
   `uvm_object_utils(clk_set_period_seq)
 
-  rand int unsigned clk_period_ns;
+  rand int unsigned clk_period_ps;
 
   extern function new(string name = "clk_set_period_seq");
   extern virtual task body();
@@ -18,6 +18,6 @@ task clk_set_period_seq::body();
 
   start_item(item);
   item.cmd = CLK_CMD_SET;
-  item.period_ns = clk_period_ns;
+  item.period_ps = clk_period_ps;
   finish_item(item);
 endtask : body
