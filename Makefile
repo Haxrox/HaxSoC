@@ -134,8 +134,8 @@ endif
 
 # Default to one worker so shell startup output cannot corrupt Verilator's -j flag.
 # Override on the command line for parallel builds, for example: make build NPROC=8.
-# NPROC ?= $(nproc)
-NPROC ?= 1
+NPROC ?= $(shell nproc)
+# NPROC ?= 1
 DUMP ?= 1
 TEST ?=
 PLUSARGS ?= +UVM_NO_RELNOTES
@@ -147,6 +147,7 @@ PLUSARGS ?= +UVM_NO_RELNOTES
 VERILATOR_FLAGS += \
 	-Wall \
 	-j $(NPROC) \
+	--build-jobs $(NPROC) \
 	--top-module $(SV_TOP) \
 	$(VERILATOR_ARGS) \
 	$(addprefix -f ,$(RTL_PLUSARGS)) \
@@ -228,6 +229,5 @@ else
 endif
 
 clean:
-	@$(echo_info) $(CLEAN_MSG)
-	@$(echo_info) "  Dirs: $(CLEAN_DIRS)"
+	@$(echo_info) $(CLEAN_MSG) - $(CLEAN_DIRS)
 	@rm -rf $(CLEAN_DIRS)
