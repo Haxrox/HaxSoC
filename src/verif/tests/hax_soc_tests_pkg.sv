@@ -16,5 +16,6 @@ package hax_soc_tests_pkg;
 
   /* Clk tests */
   `include "clk_agent_test.sv"
+  `include "clk_agent_exploration_test.sv"
 
 endpackage : hax_soc_tests_pkg
