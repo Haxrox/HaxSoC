@@ -1,6 +1,10 @@
 # HaxSoC
 
 [![CI](https://github.com/Haxrox/HaxSoC/actions/workflows/ci.yml/badge.svg)](https://github.com/Haxrox/HaxSoC/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Haxrox/HaxSoC/blob/main/LICENSE)
+![RISC-V](https://img.shields.io/badge/ISA-RISC--V%20(CV32E40X)-informational)
+![UVM](https://img.shields.io/badge/DV-UVM-brightgreen)
+![Verilator](https://img.shields.io/badge/Sim-Verilator%20v5.054-blue)
 
 A SystemVerilog RISC-V SoC built around the OpenHW Group [CV32E40X](https://github.com/openhwfoundation/cv32e40x) core, with a UVM verification environment targeting Verilator.
 
