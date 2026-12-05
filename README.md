@@ -67,7 +67,7 @@ The `Makefile` drives Verilator linting, elaboration/compilation, and UVM simula
 
 - **Run a UVM test:**
   ```bash
-  make run TOP_MODULE=hax_soc TYPE=UVM TEST=hax_soc_base_test
+  make run TOP_MODULE=hax_soc TYPE=UVM TEST_NAME=hax_soc_base_test
   ```
   Available tests in `src/verif/tests/`:
   - `hax_soc_base_test`
@@ -84,12 +84,13 @@ The `Makefile` drives Verilator linting, elaboration/compilation, and UVM simula
 | :--- | :--- | :--- |
 | `TOP_MODULE` | *(required)* | Target module name (e.g., `hax_soc`). |
 | `TYPE` | `RTL` | Flow type: `RTL` (elaborate/lint), `TB`, or `UVM`. |
-| `TEST` | *(empty)* | UVM test name passed as `+UVM_TESTNAME=<name>` when `TYPE=UVM`. |
+| `TEST_NAME` | *(empty)* | UVM test name passed as `+UVM_TESTNAME=<name>` and used to name run outputs. `TEST` remains a compatibility alias. |
+| `ITER` | Next available index for `run` (starting at `0`) | Run iteration included in the output directory name. Pass it explicitly to override automatic selection. |
 | `DUMP` | `1` | Enable FST waveform dumping (`--trace-fst` and `+DUMP`). |
 | `PLUSARGS` | `+UVM_NO_RELNOTES` | Additional runtime plusargs passed to the simulation binary. |
 | `NPROC` | `$(nproc)` | Parallel build jobs for Verilator (`-j` / `--build-jobs`). |
 
-Outputs are written to `output/<TOP_MODULE>/<TYPE>/` (including `hax_soc_tb.fst` when `DUMP=1`), and logs are written to `logs/<TOP_MODULE>/<TYPE>/`.
+The `build` target tracks HDL source files, filelists, and build options, and rebuilds when one changes. The `run` target builds the simulation first, but reuses the existing binary when its build inputs are unchanged. Run artifacts are grouped in `output/<TOP_MODULE>/<TYPE>/test/<TEST_NAME>.<ITER>/`, with `<TOP_MODULE>.fst` (when `DUMP=1`) and `run.log` together. If `TEST_NAME` is omitted, the simulation top name is used for the directory. Each run automatically selects the next numeric iteration for that test, starting at `0`; pass `ITER=<number>` to select a specific iteration. Build and lint logs remain in `logs/<TOP_MODULE>/<TYPE>/`.
 
 ## Verification Components
 

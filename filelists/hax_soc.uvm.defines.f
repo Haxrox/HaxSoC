@@ -1,4 +1,4 @@
--f filelists/verif/hax_log.defines.f
+-f filelists/verif/hax_common.defines.f
 -f filelists/verif/clk_agent.defines.f
 
 +incdir+src/verif

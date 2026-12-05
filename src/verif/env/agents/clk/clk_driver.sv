@@ -23,8 +23,10 @@ function void clk_driver::build_phase(uvm_phase phase);
 endfunction : build_phase
 
 task clk_driver::run_phase(uvm_phase phase);
-  clk_vif.clk_half_period = cfg.clk_period / 2;
   clk_vif.is_active = cfg.is_active;
+  if (!clk_vif.set_clk_period(cfg.clk_period)) begin
+    `uvm_fatal(get_type_name(), $sformatf("Failed to set clock period: %s", cfg.clk_period))
+  end
 
   forever begin
     seq_item_port.get_next_item(seq_item);
@@ -34,24 +36,29 @@ task clk_driver::run_phase(uvm_phase phase);
 endtask : run_phase
 
 task clk_driver::drive_item(input clk_seq_item item);
+  `uvm_info(get_type_name(), $sformatf("Driving item: %s\n", item.sprint()), UVM_HIGH);
   case (item.cmd)
     CLK_CMD_SET: begin
-      clk_vif.clk_half_period = item.clk_period / 2;
-      void'(clk_vif.wait_cycles(1));
+      void'(clk_vif.stop());
+      if (!clk_vif.set_clk_period(item.clk_period)) begin
+        `uvm_fatal(get_type_name(), $sformatf("Failed to set clock period: %s", item.clk_period));
+      end
+      void'(clk_vif.start());
+      clk_vif.wait_cycles(1);
     end
     CLK_CMD_UNGATE: begin
       void'(clk_vif.start());
-      void'(clk_vif.wait_cycles(1));
+      clk_vif.wait_cycles(1);
     end
     CLK_CMD_GATE: begin
       void'(clk_vif.stop());
-      void'(clk_vif.wait_cycles(1));
+      clk_vif.wait_cycles(1);
     end
     CLK_CMD_WAIT: begin
-      void'(clk_vif.wait_cycles(item.wait_num_cycles));
+      clk_vif.wait_cycles(item.wait_num_cycles);
     end
     default: begin
-      `uvm_fatal(get_type_name(), $sformatf("Invalid command: %s", item.cmd.name()))
+      `uvm_fatal(get_type_name(), $sformatf("Invalid command: %s", item.cmd.name()));
     end
   endcase
 endtask : drive_item

@@ -1,10 +1,14 @@
-interface clk_if #( )
+interface clk_if
+  import clk_share_pkg::*;
+  import uvm_pkg::*;
+#( )
 (
   input logic src_clk,
   output logic clk_out
-
 );
-  realtime clk_half_period = 1000ps;
+  `include "uvm_macros.svh"
+
+  realtime clk_half_period_ps = 1000ps;
   logic gen_clk = 1'b0;
   logic is_active = 1'b1;
   logic clk_en = 1'b1;
@@ -22,7 +26,7 @@ interface clk_if #( )
 
   initial begin
     forever begin
-      #(clk_half_period);
+      #(clk_half_period_ps);
       gen_clk = ~gen_clk;
     end
   end
@@ -45,13 +49,25 @@ interface clk_if #( )
     clk_en = 1'b0;
   endfunction : stop
 
-  function automatic set_clk_period(realtime period);
-    clk_half_period = period / 2;
+  function automatic bit set_clk_period(clk_period_t clk_period);
+    case (clk_period.unit)
+      CLK_UNIT_PS: clk_half_period_ps = clk_period.magnitude / 2;
+      CLK_UNIT_NS: clk_half_period_ps = (clk_period.magnitude * 1000ps) / 2;
+      CLK_UNIT_MHZ: clk_half_period_ps = (1_000_000ps / clk_period.magnitude) / 2;
+      CLK_UNIT_GHZ: clk_half_period_ps = (1_000ps / clk_period.magnitude) / 2;
+      default: begin
+        `uvm_error("CLK_IF", $sformatf("Invalid clock unit %s", clk_period.unit.name()))
+        clk_half_period_ps = 500ps; // Default to
+        return 0;
+      end
+    endcase
+
+    return 1;
   endfunction : set_clk_period
 
   task automatic wait_cycles(int num_cycles);
     if (clk_en == 1'b0) begin
-      repeat (num_cycles) #(clk_half_period * 2);
+      repeat (num_cycles) #(clk_half_period_ps * 2);
     end else begin
       repeat (num_cycles) @(posedge clk_out);
     end

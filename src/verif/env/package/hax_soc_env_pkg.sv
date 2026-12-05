@@ -7,6 +7,7 @@ package hax_soc_env_pkg;
   import hax_log_pkg::*;
 
   import clk_agent_pkg::*;
+  import clk_share_pkg::*;
 
   /* HaxSoC */
   `include "hax_soc_env.sv"

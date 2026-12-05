@@ -1,4 +1,4 @@
--f filelists/verif/hax_log.uvm.f
+-f filelists/verif/hax_common.uvm.f
 -f filelists/verif/clk_agent.uvm.f
 
 src/verif/env/interfaces/hax_soc_bind_if.sv

@@ -75,7 +75,7 @@ ifeq ($(MAKELEVEL),0)
 endif
 
 help:
-	@echo "$(C_BOLD)Usage:$(C_RESET) make [target] TOP_MODULE=<module_name> [TYPE={RTL,TB,UVM}] [TEST=<uvm_test>] [DUMP={0,1}]"
+	@echo "$(C_BOLD)Usage:$(C_RESET) make [target] TOP_MODULE=<module_name> [TYPE={RTL,TB,UVM}] [TEST_NAME=<test_name>] [ITER=<iteration>] [DUMP={0,1}]"
 	@echo "$(C_BOLD)Targets:$(C_RESET)"
 	@echo "  $(C_CYAN)lint$(C_RESET)   - Elaborate and run Verilator lint checks."
 	@echo "  $(C_CYAN)build$(C_RESET)  - Elaborate RTL (TYPE=RTL) or build simulation binary (TYPE=TB|UVM)."
@@ -83,8 +83,9 @@ help:
 	@echo "  $(C_CYAN)clean$(C_RESET)  - Clean the output and log directories for the target."
 	@echo ""
 	@echo "$(C_BOLD)Options:$(C_RESET)"
-	@echo "  TEST=<name>       - UVM test name passed as +UVM_TESTNAME=<name> (TYPE=UVM)."
-	@echo "  DUMP={0,1}        - Enable VCD waveform dump via --trace and +DUMP (default: 1)."
+	@echo "  TEST_NAME=<name>  - UVM test name and run output name (TYPE=UVM). TEST is a compatibility alias."
+	@echo "  ITER=<number>     - Override the run iteration (default: next available, starting at 0)."
+	@echo "  DUMP={0,1}        - Enable FST waveform dump via --trace-fst and +DUMP (default: 1)."
 	@echo "  PLUSARGS=\"...\"    - Extra runtime plusargs passed to the simulation binary."
 	@echo ""
 	@echo "$(C_BOLD)Available RTL Blocks (from filelists/*.rtl.f):$(C_RESET)"
@@ -119,6 +120,8 @@ LOGS_BASE_DIR = logs
 OUTPUT_DIR = $(OUTPUT_BASE_DIR)/$(TOP_MODULE)/$(TYPE_NORM)
 LOGS_DIR = $(LOGS_BASE_DIR)/$(TOP_MODULE)/$(TYPE_NORM)
 VERILATOR_OUTPUT_DIR = $(OUTPUT_DIR)/verilator
+RUN_NAME = $(or $(strip $(TEST_NAME)),$(SV_TOP))
+RUN_OUTPUT_DIR = $(OUTPUT_DIR)/test/$(RUN_NAME).$(ITER)
 CLEAN_DIRS := obj_dir
 
 ifeq ($(SV_TOP),)
@@ -138,6 +141,16 @@ NPROC ?= $(shell nproc)
 # NPROC ?= 1
 DUMP ?= 1
 TEST ?=
+TEST_NAME ?= $(TEST)
+ifeq ($(origin ITER),undefined)
+  ITER := $(if $(filter run,$(MAKECMDGOALS)),$(shell \
+	for run_dir in '$(OUTPUT_DIR)/test/$(RUN_NAME)'.*; do \
+		[ -d "$$run_dir" ] || continue; \
+		candidate=$${run_dir##*.}; \
+		[[ "$$candidate" =~ ^[0-9]+$$ ]] && echo "$$candidate"; \
+	done | sort -n | tail -n 1 | \
+	{ read -r latest; if [ -n "$$latest" ]; then expr "$$latest" + 1; else echo 0; fi; }),0)
+endif
 PLUSARGS ?= +UVM_NO_RELNOTES
 
 # --timing \
@@ -153,7 +166,7 @@ VERILATOR_FLAGS += \
 	$(addprefix -f ,$(RTL_PLUSARGS)) \
 	$(addprefix -f ,$(FILELISTS))
 
-DUMP_FILE := $(OUTPUT_DIR)/$(SV_TOP).fst
+DUMP_FILE := $(RUN_OUTPUT_DIR)/$(TOP_MODULE).fst
 RUN_PLUSARGS := $(PLUSARGS)
 ifneq ($(TYPE_NORM),RTL)
   ifeq ($(DUMP),1)
@@ -162,8 +175,33 @@ ifneq ($(TYPE_NORM),RTL)
   endif
 endif
 ifeq ($(TYPE_NORM),UVM)
-  ifneq ($(strip $(TEST)),)
-    RUN_PLUSARGS += +UVM_TESTNAME=$(TEST)
+  ifneq ($(strip $(TEST_NAME)),)
+    RUN_PLUSARGS += +UVM_TESTNAME=$(TEST_NAME)
+  endif
+endif
+
+HDL_SOURCE_FILES := $(shell find src external/cv32e40x external/uvm/src -type f \( -name '*.sv' -o -name '*.v' -o -name '*.svh' -o -name '*.vh' \) -print 2>/dev/null)
+FILELIST_CONFIGS := $(shell find filelists external/cv32e40x -type f \( -name '*.f' -o -name '*.flist' -o -name '*.vlt' \) -print 2>/dev/null)
+BUILD_INPUTS := Makefile $(wildcard $(FILELISTS)) $(RTL_PLUSARGS) $(VERILATOR_ARGS) $(FILELIST_CONFIGS) $(HDL_SOURCE_FILES)
+BUILD_CONFIG := $(VERILATOR) $(if $(filter RTL,$(TYPE_NORM)),--cc,--binary) $(VERILATOR_FLAGS) -Mdir $(VERILATOR_OUTPUT_DIR)
+BUILD_CONFIG_FILE := $(VERILATOR_OUTPUT_DIR)/.build-config
+BUILD_OUTPUT := $(if $(filter RTL,$(TYPE_NORM)),$(VERILATOR_OUTPUT_DIR)/V$(SV_TOP).mk,$(VERILATOR_OUTPUT_DIR)/V$(SV_TOP))
+BUILD_CONFIG_DEP :=
+BUILD_CONFIG_REQUIRED :=
+ifneq ($(strip $(filter build,$(MAKECMDGOALS))),)
+  BUILD_CONFIG_REQUIRED := 1
+else ifneq ($(strip $(filter run,$(MAKECMDGOALS))),)
+  ifneq ($(TYPE_NORM),RTL)
+    BUILD_CONFIG_REQUIRED := 1
+  endif
+endif
+ifeq ($(BUILD_CONFIG_REQUIRED),1)
+  ifneq ($(strip $(TOP_MODULE)),)
+    BUILD_CONFIG_DEP := $(BUILD_CONFIG_FILE)
+    BUILD_CONFIG_STATUS := $(shell mkdir -p '$(VERILATOR_OUTPUT_DIR)' && printf '%s\n' '$(BUILD_CONFIG)' > '$(BUILD_CONFIG_FILE).tmp' && if cmp -s '$(BUILD_CONFIG_FILE).tmp' '$(BUILD_CONFIG_FILE)'; then rm '$(BUILD_CONFIG_FILE).tmp'; else mv '$(BUILD_CONFIG_FILE).tmp' '$(BUILD_CONFIG_FILE)'; fi && echo ok)
+    ifneq ($(BUILD_CONFIG_STATUS),ok)
+      $(error Failed to update build configuration in $(VERILATOR_OUTPUT_DIR))
+    endif
   endif
 endif
 
@@ -192,7 +230,9 @@ lint: check_vars
 	@mkdir -p $(LOGS_DIR)
 	@$(VERILATOR) --lint-only $(VERILATOR_FLAGS) 2>&1 | tee $(LOGS_DIR)/lint.log $(COLORIZE_LOG)
 
-build: check_vars
+build: $(BUILD_OUTPUT)
+
+$(BUILD_OUTPUT): $(BUILD_INPUTS) $(BUILD_CONFIG_DEP) | check_vars
 ifeq ($(TYPE_NORM),RTL)
 	@$(echo_info) "ELABORATE: $(SV_TOP) ($(TYPE_NORM))"
 	@mkdir -p $(VERILATOR_OUTPUT_DIR) $(LOGS_DIR)
@@ -202,29 +242,30 @@ else
 	@mkdir -p $(VERILATOR_OUTPUT_DIR) $(LOGS_DIR)
 	@$(VERILATOR) --binary $(VERILATOR_FLAGS) -Mdir $(VERILATOR_OUTPUT_DIR) 2>&1 | tee $(LOGS_DIR)/verilate.log $(COLORIZE_LOG)
 endif
+	@touch $@
 
-run: check_vars
 ifeq ($(TYPE_NORM),RTL)
+run: check_vars
 	@$(echo_error) "TYPE=RTL is elaborate-only and cannot be run. Pass TYPE=TB or TYPE=UVM."
 	@exit 1
 else
-# 	@$(MAKE) --no-print-directory build TOP_MODULE=$(TOP_MODULE) TYPE=$(TYPE_NORM) COLOR=$(COLOR) DUMP=$(DUMP) NPROC=$(NPROC)
+run: build
 	@$(echo_info) "RUN: $(SV_TOP) ($(TYPE_NORM)) $(if $(strip $(RUN_PLUSARGS)),[$(strip $(RUN_PLUSARGS))],)"
 	@$(echo_info) " CMD: ./$(VERILATOR_OUTPUT_DIR)/V$(SV_TOP) $(RUN_PLUSARGS)"
-	@mkdir -p $(LOGS_DIR)
+	@mkdir -p $(RUN_OUTPUT_DIR)
 	@chmod +x $(VERILATOR_OUTPUT_DIR)/V$(SV_TOP)
-	@rc=0; stdbuf -oL ./$(VERILATOR_OUTPUT_DIR)/V$(SV_TOP) $(RUN_PLUSARGS) 2>&1 | tee $(LOGS_DIR)/run.log $(COLORIZE_LOG) || rc=$$?; \
-	if [ $$rc -ne 0 ] || grep -Eq '^UVM_(ERROR|FATAL)([[:space:]]+[^:]|[[:space:]]*:[[:space:]]*[1-9])' $(LOGS_DIR)/run.log; then \
+	@rc=0; stdbuf -oL ./$(VERILATOR_OUTPUT_DIR)/V$(SV_TOP) $(RUN_PLUSARGS) 2>&1 | tee $(RUN_OUTPUT_DIR)/run.log $(COLORIZE_LOG) || rc=$$?; \
+	if [ $$rc -ne 0 ] || grep -Eq '^UVM_(ERROR|FATAL)([[:space:]]+[^:]|[[:space:]]*:[[:space:]]*[1-9])' $(RUN_OUTPUT_DIR)/run.log; then \
 		$(echo_error) "RUN ERROR: $(SV_TOP) ($(TYPE_NORM))"; \
 		status=1; \
 	else \
 		$(echo_ok) "RUN SUCCESS: $(SV_TOP) ($(TYPE_NORM))"; \
 		status=0; \
 	fi; \
-	$(echo_info) "  Test:      $(or $(strip $(TEST)),<default>)"; \
+	$(echo_info) "  Test:      $(or $(strip $(TEST_NAME)),<default>)"; \
 	$(echo_info) "  Plusargs:  $(or $(strip $(RUN_PLUSARGS)),<none>)"; \
 	$(echo_info) "  Dump file: $(if $(filter 1,$(DUMP)),$(DUMP_FILE),disabled)"; \
-	$(echo_info) "  Log file:  $(LOGS_DIR)/run.log"; \
+	$(echo_info) "  Log file:  $(RUN_OUTPUT_DIR)/run.log"; \
 	exit $$status
 endif
 
