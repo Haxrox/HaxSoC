@@ -1,5 +1,5 @@
--f filelists/verif/hax_common.uvm.f
--f filelists/verif/clk_agent.uvm.f
+-f src/vip/hax_common/filelists/hax_common.uvm.f
+-f src/vip/agents/clk/filelists/clk_agent.uvm.f
 
 src/verif/env/interfaces/hax_soc_bind_if.sv
 src/verif/env/package/hax_soc_env_pkg.sv
