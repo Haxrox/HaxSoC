@@ -33,6 +33,7 @@ jobs:
       jobs: |
         setup-verilator:
           filters:
+            - ".github/workflows/setup-verilator.yml"
             - "external/**"
             - "filelists/**"
             - "src/**/*.sv"
@@ -42,6 +43,8 @@ jobs:
             - "!**/*.md"
         lint-hax_soc-RTL:
           filters: &hax_soc_rtl_filters
+            - ".github/workflows/setup-verilator.yml"
+            - ".github/workflows/ci.yml"
             - "external/**"
             - "filelists/hax_soc.rtl.f"
             - "filelists/hax_soc.defines.f"
@@ -52,6 +55,8 @@ jobs:
             - "!**/*.md"
         lint-hax_soc-UVM:
           filters: &hax_soc_uvm_filters
+            - ".github/workflows/setup-verilator.yml"
+            - ".github/workflows/ci.yml"
             - "external/**"
             - "filelists/**"
             - "src/verif/**/*.sv"
