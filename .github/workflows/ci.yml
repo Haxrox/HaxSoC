@@ -74,7 +74,7 @@ jobs:
 
   setup-verilator:
     needs: [preflight]
-    if: ${{ needs.preflight.outputs.jobs['setup-verilator'] == 'true' }}
+    if: ${{ fromJSON(needs.preflight.outputs.jobs)['setup-verilator'] == 'true' }}
     uses: ./.github/workflows/setup-verilator.yml
     strategy:
       matrix:
@@ -85,7 +85,7 @@ jobs:
 
   lint:
     needs: [preflight, setup-verilator]
-    if: ${{ needs.preflight.outputs.jobs['lint-hax_soc-RTL'] == 'true' || needs.preflight.outputs.jobs['lint-hax_soc-UVM'] == 'true' }}
+    if: ${{ fromJSON(needs.preflight.outputs.jobs)['lint-hax_soc-RTL'] == 'true' || fromJSON(needs.preflight.outputs.jobs)['lint-hax_soc-UVM'] == 'true' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -132,7 +132,7 @@ jobs:
 
   build:
     needs: [preflight, setup-verilator, lint]
-    if: ${{ needs.preflight.outputs.jobs['build-hax_soc-RTL'] == 'true' || needs.preflight.outputs.jobs['build-hax_soc-UVM'] == 'true' }}
+    if: ${{ fromJSON(needs.preflight.outputs.jobs)['build-hax_soc-RTL'] == 'true' || fromJSON(needs.preflight.outputs.jobs)['build-hax_soc-UVM'] == 'true' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -193,7 +193,7 @@ jobs:
 
   run:
     needs: [preflight, build]
-    if: ${{ needs.preflight.outputs.jobs['run-hax_soc-UVM'] == 'true' }}
+    if: ${{ fromJSON(needs.preflight.outputs.jobs)['run-hax_soc-UVM'] == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -234,14 +234,6 @@ jobs:
 
       - name: Install Dependencies
         run: sudo apt-get install -y make ccache z3
-
-      - name: Debug
-        if: ${{ env.ACTION_STEP_DEBUG || runner.debug == '1' }}
-        run: |
-          echo "List files:"
-          tree -a -L 3
-          echo "Output files:"
-          ls -la output/${{ matrix.TOP_MODULE }}
 
       - name: Run test
         run: make run TOP_MODULE=${{ matrix.TOP_MODULE }} TYPE=${{ matrix.TYPE }} TEST=${{ matrix.TEST }}
