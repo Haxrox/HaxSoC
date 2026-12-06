@@ -74,8 +74,8 @@ jobs:
 
   setup-verilator:
     needs: [preflight]
-    if: ${{ fromJSON(needs.preflight.outputs.jobs)['setup-verilator'] == 'true' }}
-    uses: ./.github/workflows/setup-verilator.yml
+    if: ${{ fromJSON(needs.preflight.outputs.jobs)['setup-verilator'] == true }}
+    uses: $/.github/workflows/setup-verilator.yml
     strategy:
       matrix:
         VERILATOR_VERSION: &verilator_versions
@@ -85,7 +85,7 @@ jobs:
 
   lint:
     needs: [preflight, setup-verilator]
-    if: ${{ fromJSON(needs.preflight.outputs.jobs)['lint-hax_soc-RTL'] == 'true' || fromJSON(needs.preflight.outputs.jobs)['lint-hax_soc-UVM'] == 'true' }}
+    if: ${{ fromJSON(needs.preflight.outputs.jobs)['lint-hax_soc-RTL'] == true || fromJSON(needs.preflight.outputs.jobs)['lint-hax_soc-UVM'] == true }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -132,7 +132,7 @@ jobs:
 
   build:
     needs: [preflight, setup-verilator, lint]
-    if: ${{ fromJSON(needs.preflight.outputs.jobs)['build-hax_soc-RTL'] == 'true' || fromJSON(needs.preflight.outputs.jobs)['build-hax_soc-UVM'] == 'true' }}
+    if: ${{ fromJSON(needs.preflight.outputs.jobs)['build-hax_soc-RTL'] == true || fromJSON(needs.preflight.outputs.jobs)['build-hax_soc-UVM'] == true }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -193,7 +193,7 @@ jobs:
 
   run:
     needs: [preflight, build]
-    if: ${{ fromJSON(needs.preflight.outputs.jobs)['run-hax_soc-UVM'] == 'true' }}
+    if: ${{ fromJSON(needs.preflight.outputs.jobs)['run-hax_soc-UVM'] == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
