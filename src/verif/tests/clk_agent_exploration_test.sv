@@ -22,7 +22,7 @@ task clk_agent_exploration_test::run_phase(uvm_phase phase);
   end
 
   `uvm_info(get_type_name(), $sformatf("Starting clk_exploration_seq with %0d steps", seq.num_steps), UVM_LOW);
-  seq.start(m_hax_soc_env.m_clk_agent.clk_sequencer);
+  seq.start(m_hax_soc_env.m_clk_agent.sequencer);
 
   phase.drop_objection(this);
 endtask : run_phase

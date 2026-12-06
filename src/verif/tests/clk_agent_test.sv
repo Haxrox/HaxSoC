@@ -23,7 +23,7 @@ task clk_agent_test::run_phase(uvm_phase phase);
   if (!seq_lib.randomize()) begin
     `uvm_fatal(get_type_name(), "Failed to randomize clk_seq_lib")
   end
-  seq_lib.start(m_hax_soc_env.m_clk_agent.clk_sequencer);
+  seq_lib.start(m_hax_soc_env.m_clk_agent.sequencer);
 
   phase.drop_objection(this);
 endtask : run_phase

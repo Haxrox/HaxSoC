@@ -11,8 +11,6 @@ class clk_seq_item extends uvm_sequence_item;
   `uvm_object_utils_end
 
   constraint clk_period_c {
-    solve clk_period.unit before clk_period.magnitude;
-
     if (cmd == CLK_CMD_SET) {
       if (clk_period.unit inside {CLK_UNIT_PS, CLK_UNIT_NS, CLK_UNIT_MHZ}) {
         clk_period.magnitude inside {[1:1000]};

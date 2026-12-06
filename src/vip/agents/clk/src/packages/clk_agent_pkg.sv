@@ -4,7 +4,6 @@ package clk_agent_pkg;
   `include "uvm_macros.svh"
 
   import clk_share_pkg::*;
-  import hax_log_pkg::*;
 
   `include "clk_agent_cfg.sv"
   `include "clk_sequencer.sv"

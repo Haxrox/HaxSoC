@@ -1,6 +1,7 @@
 package clk_seq_pkg;
   `include "uvm_macros.svh"
   import uvm_pkg::*;
+  import hax_common_pkg::*;
   import clk_share_pkg::*;
 
   `include "clk_exploration_seq.sv"

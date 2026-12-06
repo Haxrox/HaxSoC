@@ -6,12 +6,12 @@ interface clk_if
   input logic src_clk,
   output logic clk_out
 );
-  `include "uvm_macros.svh"
+  `include "uvm_macros.svh";
 
-  realtime clk_half_period_ps = 1000ps;
-  logic gen_clk = 1'b0;
-  logic is_active = 1'b1;
-  logic clk_en = 1'b1;
+  uvm_active_passive_enum is_active = UVM_ACTIVE;
+  realtime clk_half_period_ps       = 1000ps;
+  logic gen_clk                     = 1'b0;
+  logic clk_en                      = 1'b1;
   logic clk_en_latch;
 
 `ifndef NO_SVA
@@ -39,7 +39,7 @@ interface clk_if
     end
   end
 
-  assign clk_out = ((is_active) ? gen_clk : src_clk) & clk_en_latch;
+  assign clk_out = ((is_active == UVM_ACTIVE) ? gen_clk : src_clk) & clk_en_latch;
 
   function automatic start();
     clk_en = 1'b1;

@@ -1,19 +1,14 @@
-class clk_gate_seq extends uvm_sequence #(clk_seq_item);
+class clk_gate_seq extends hax_cmd_seq_base #(clk_seq_item, clk_cmd_e);
   `uvm_object_utils(clk_gate_seq)
 
+  constraint cmd_c {
+    cmd == CLK_CMD_GATE;
+  }
+
   extern function new(string name = "clk_gate_seq");
-  extern virtual task body();
 endclass : clk_gate_seq
 
 function clk_gate_seq::new(string name = "clk_gate_seq");
   super.new(name);
+  this.cmd = CLK_CMD_GATE;
 endfunction : new
-
-task clk_gate_seq::body();
-  clk_seq_item item;
-  item = clk_seq_item::type_id::create("item");
-
-  start_item(item);
-  item.cmd = CLK_CMD_GATE;
-  finish_item(item);
-endtask : body

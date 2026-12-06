@@ -18,7 +18,7 @@ package clk_share_pkg;
     CLK_UNIT_GHZ
   } clk_units_e;
 
-  typedef struct {
+  typedef struct packed {
     int unsigned magnitude;
     clk_units_e unit;
   } clk_period_t;
