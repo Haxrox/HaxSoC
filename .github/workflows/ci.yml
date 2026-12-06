@@ -67,10 +67,38 @@ jobs:
             - "!**/*.md"
         build-hax_soc-RTL:
           filters: *hax_soc_rtl_filters
+            - ".github/workflows/setup-verilator.yml"
+            - ".github/workflows/ci.yml"
+            - "external/**"
+            - "filelists/hax_soc.rtl.f"
+            - "filelists/hax_soc.defines.f"
+            - "filelists/hax_soc.verilator.vlt"
+            - "src/rtl/**/*.sv"
+            - "src/rtl/**/*.svh"
+            - "Makefile"
+            - "!**/*.md"
         build-hax_soc-UVM:
           filters: *hax_soc_uvm_filters
+            - ".github/workflows/setup-verilator.yml"
+            - ".github/workflows/ci.yml"
+            - "external/**"
+            - "filelists/**"
+            - "src/verif/**/*.sv"
+            - "src/vip/**/*.sv"
+            - "src/vip/**/*.f"
+            - "Makefile"
+            - "!**/*.md"
         run-hax_soc-UVM:
           filters: *hax_soc_uvm_filters
+            - ".github/workflows/setup-verilator.yml"
+            - ".github/workflows/ci.yml"
+            - "external/**"
+            - "filelists/**"
+            - "src/verif/**/*.sv"
+            - "src/vip/**/*.sv"
+            - "src/vip/**/*.f"
+            - "Makefile"
+            - "!**/*.md"
 
   setup-verilator:
     needs: [preflight]
