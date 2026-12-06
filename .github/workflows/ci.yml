@@ -34,6 +34,7 @@ jobs:
         setup-verilator:
           filters:
             - ".github/workflows/setup-verilator.yml"
+            - ".github/workflows/ci.yml"
             - "external/**"
             - "filelists/**"
             - "src/**/*.sv"
