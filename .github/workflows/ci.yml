@@ -24,7 +24,51 @@ permissions:
   contents: read
 
 jobs:
+  preflight:
+    uses: Haxrox/HaxGHA/.github/workflows/reuse-preflight.yml@preflight-v1
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      jobs: |
+        setup-verilator:
+          filters:
+            - "external/**"
+            - "filelists/**"
+            - "src/**/*.sv"
+            - "src/**/*.svh"
+            - "src/vip/**/*.f"
+            - "Makefile"
+            - "!**/*.md"
+        lint-hax_soc-RTL:
+          filters: &hax_soc_rtl_filters
+            - "external/**"
+            - "filelists/hax_soc.rtl.f"
+            - "filelists/hax_soc.defines.f"
+            - "filelists/hax_soc.verilator.vlt"
+            - "src/rtl/**/*.sv"
+            - "src/rtl/**/*.svh"
+            - "Makefile"
+            - "!**/*.md"
+        lint-hax_soc-UVM:
+          filters: &hax_soc_uvm_filters
+            - "external/**"
+            - "filelists/**"
+            - "src/verif/**/*.sv"
+            - "src/vip/**/*.sv"
+            - "src/vip/**/*.f"
+            - "Makefile"
+            - "!**/*.md"
+        build-hax_soc-RTL:
+          filters: *hax_soc_rtl_filters
+        build-hax_soc-UVM:
+          filters: *hax_soc_uvm_filters
+        run-hax_soc-UVM:
+          filters: *hax_soc_uvm_filters
+
   setup-verilator:
+    needs: [preflight]
+    if: ${{ needs.preflight.outputs.jobs['setup-verilator'] == 'true' }}
     uses: ./.github/workflows/setup-verilator.yml
     strategy:
       matrix:
@@ -34,8 +78,9 @@ jobs:
       verilator-version: ${{ matrix.VERILATOR_VERSION }}
 
   lint:
+    needs: [preflight, setup-verilator]
+    if: ${{ needs.preflight.outputs.jobs['lint-hax_soc-RTL'] == 'true' || needs.preflight.outputs.jobs['lint-hax_soc-UVM'] == 'true' }}
     runs-on: ubuntu-latest
-    needs: [setup-verilator]
     strategy:
       matrix:
         TOP_MODULE: &top_modules
@@ -45,33 +90,34 @@ jobs:
           - "UVM"
         VERILATOR_VERSION: *verilator_versions
     steps:
+      - name: Check preflight gate
+        id: gate
+        uses: Haxrox/HaxGHA/actions/preflight-gate@preflight-gate-v1
+        with:
+          jobs: ${{ needs.preflight.outputs.jobs }}
+          job-key: lint-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}
+          fallback-key: lint
+
       - uses: actions/checkout@v7
+        if: ${{ steps.gate.outputs.run == 'true' }}
         with:
           submodules: recursive
 
       - name: Restore Verilator cache
+        if: ${{ steps.gate.outputs.run == 'true' }}
         uses: actions/cache/restore@v6.1.0
         with:
           path: verilator
           key: verilator-${{ runner.os }}-${{ matrix.VERILATOR_VERSION }}
           fail-on-cache-miss: true
 
-      - name: Debug
-        if: ${{ env.ACTION_STEP_DEBUG || runner.debug == '1' }}
-        run: |
-          echo "List files:"
-          ls -la
-          echo "Verilator files:"
-          ls -la verilator
-          echo "VERILATOR_ROOT: $VERILATOR_ROOT"
-          echo "Verilator version:"
-          ${VERILATOR_ROOT}/bin/verilator --version
-
       - name: Run lint
+        if: ${{ steps.gate.outputs.run == 'true' }}
         working-directory: .
         run: make lint TOP_MODULE=${{ matrix.TOP_MODULE }} TYPE=${{ matrix.TYPE }}
 
       - name: Save output
+        if: ${{ steps.gate.outputs.run == 'true' }}
         uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
@@ -79,19 +125,30 @@ jobs:
           path: .
 
   build:
+    needs: [preflight, setup-verilator, lint]
+    if: ${{ needs.preflight.outputs.jobs['build-hax_soc-RTL'] == 'true' || needs.preflight.outputs.jobs['build-hax_soc-UVM'] == 'true' }}
     runs-on: ubuntu-latest
-    needs: [setup-verilator, lint]
     strategy:
       matrix:
         TOP_MODULE: *top_modules
         TYPE: *type_dv
         VERILATOR_VERSION: *verilator_versions
     steps:
+      - name: Check preflight gate
+        id: gate
+        uses: Haxrox/HaxGHA/actions/preflight-gate@preflight-gate-v1
+        with:
+          jobs: ${{ needs.preflight.outputs.jobs }}
+          job-key: build-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}
+          fallback-key: build
+
       - uses: actions/checkout@v7
+        if: ${{ steps.gate.outputs.run == 'true' }}
         with:
           submodules: recursive
 
       - name: Restore Verilator cache
+        if: ${{ steps.gate.outputs.run == 'true' }}
         uses: actions/cache/restore@v6.1.0
         with:
           path: verilator
@@ -99,16 +156,20 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Update package lists
+        if: ${{ steps.gate.outputs.run == 'true' }}
         run: sudo apt-get update
 
       - name: Install Dependencies
+        if: ${{ steps.gate.outputs.run == 'true' }}
         run: sudo apt-get install -y make ccache
 
       - name: Run build
+        if: ${{ steps.gate.outputs.run == 'true' }}
         working-directory: .
         run: make build TOP_MODULE=${{ matrix.TOP_MODULE }} TYPE=${{ matrix.TYPE }}
 
       - name: Cache ccache
+        if: ${{ steps.gate.outputs.run == 'true' }}
         uses: actions/cache@v6.1.0
         with:
           path: ${{ env.CCACHE_DIR }}
@@ -117,6 +178,7 @@ jobs:
             ccache-${{ runner.os }}-${{ matrix.VERILATOR_VERSION }}-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}
 
       - name: Save output
+        if: ${{ steps.gate.outputs.run == 'true' }}
         uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
@@ -124,8 +186,9 @@ jobs:
           path: .
 
   run:
+    needs: [preflight, build]
+    if: ${{ needs.preflight.outputs.jobs['run-hax_soc-UVM'] == 'true' }}
     runs-on: ubuntu-latest
-    needs: [build]
     timeout-minutes: 10
     strategy:
       matrix:
