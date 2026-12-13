@@ -101,17 +101,17 @@ TYPE_NORM := $(shell echo "$(TYPE)" | tr '[:lower:]' '[:upper:]')
 ifeq ($(TYPE_NORM),RTL)
   SV_TOP         := $(TOP_MODULE)
   FILELISTS      := filelists/$(TOP_MODULE).rtl.f
-  RTL_PLUSARGS   := $(wildcard filelists/$(TOP_MODULE).defines.f)
+  RTL_PLUSARGS   := $(wildcard filelists/$(TOP_MODULE).rtl.defines.f)
   VERILATOR_ARGS := $(wildcard filelists/$(TOP_MODULE).verilator.vlt)
 else ifeq ($(TYPE_NORM),TB)
   SV_TOP         := $(TOP_MODULE)_tb
   FILELISTS      := filelists/$(TOP_MODULE).rtl.f filelists/$(TOP_MODULE).tb.f
-  RTL_PLUSARGS   := $(wildcard filelists/$(TOP_MODULE).defines.f filelists/$(TOP_MODULE).tb.defines.f filelists/$(SV_TOP).defines.f)
+  RTL_PLUSARGS   := $(wildcard filelists/$(TOP_MODULE).rtl.defines.f filelists/$(TOP_MODULE).tb.defines.f filelists/$(SV_TOP).defines.f)
   VERILATOR_ARGS := $(wildcard filelists/$(TOP_MODULE).verilator.vlt filelists/$(TOP_MODULE).tb.verilator.vlt filelists/$(SV_TOP).verilator.vlt)
 else ifeq ($(TYPE_NORM),UVM)
   SV_TOP         := $(TOP_MODULE)_tb
   FILELISTS      := filelists/uvm.f filelists/$(TOP_MODULE).rtl.f filelists/$(TOP_MODULE).uvm.f
-  RTL_PLUSARGS   := $(wildcard filelists/$(TOP_MODULE).defines.f filelists/$(TOP_MODULE).uvm.defines.f filelists/$(SV_TOP).defines.f)
+  RTL_PLUSARGS   := $(wildcard filelists/$(TOP_MODULE).rtl.defines.f filelists/$(TOP_MODULE).uvm.defines.f filelists/$(SV_TOP).defines.f)
   VERILATOR_ARGS := $(wildcard filelists/$(TOP_MODULE).verilator.vlt filelists/$(TOP_MODULE).uvm.verilator.vlt filelists/$(SV_TOP).verilator.vlt)
 endif
 
