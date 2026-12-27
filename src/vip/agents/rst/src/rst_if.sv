@@ -1,4 +1,4 @@
-interface rst_if 
+interface rst_if
   import rst_share_pkg::*;
   import uvm_pkg::*;
 # ( )
@@ -10,15 +10,15 @@ interface rst_if
   `include "uvm_macros.svh";
 
   uvm_active_passive_enum is_active = UVM_ACTIVE;
-  rst_mode_e rst_mode               = RST_ACTIVE_HIGH;
-  logic internal_rst;
-  
+  rst_mode_e rst_mode               = RST_DISCONNECTED;
+  logic internal_rst                = !reset();
+
   assign rst_out = (is_active == UVM_ACTIVE) ? internal_rst : src_rst;
 
   function automatic logic reset();
-    return (rst_mode == RST_ACTIVE_HIGH);
+    return rst_mode == RST_DISCONNECTED ? 1'bx : (rst_mode == RST_ACTIVE_HIGH);
   endfunction : reset
-  
+
   task automatic assert_reset(rst_sync_mode_e sync_mode);
     case (sync_mode)
       RST_ASYNC: begin

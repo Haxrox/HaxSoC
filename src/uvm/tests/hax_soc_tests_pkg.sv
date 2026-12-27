@@ -10,6 +10,7 @@ package hax_soc_tests_pkg;
 
   /* Clk Sequences */
   import clk_seq_pkg::*;
+  import rst_seq_pkg::*;
 
   /* Base tests */
   `include "base/hax_soc_base_test.sv"
@@ -17,5 +18,8 @@ package hax_soc_tests_pkg;
   /* Clk tests */
   `include "clk_agent_test.sv"
   `include "clk_agent_exploration_test.sv"
+
+  /* Rst tests */
+  `include "rst_agent_test.sv"
 
 endpackage : hax_soc_tests_pkg

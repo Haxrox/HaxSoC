@@ -56,6 +56,7 @@ class hax_soc_env extends uvm_env;
   endfunction : configure
 endclass : hax_soc_env
 
+
 /* UVM Functions */
 function hax_soc_env::new(string name = "hax_soc_env", uvm_component parent = null);
   super.new(name, parent);
@@ -101,6 +102,8 @@ function void hax_soc_env::build_phase(uvm_phase phase);
   m_rst_agent.cfg.rst_mode = RST_ACTIVE_LOW;
   m_rst_agent.cfg.sync_mode = RST_ASYNC;
   m_rst_agent.cfg.is_active = m_rst_agent_active_passive;
+
+  m_rst_agent.cfg.printer_verbosity = UVM_LOW;
 endfunction : build_phase
 
 function void hax_soc_env::connect_phase(uvm_phase phase);

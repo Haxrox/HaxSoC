@@ -138,6 +138,7 @@ endif
 # Default to one worker so shell startup output cannot corrupt Verilator's -j flag.
 # Override on the command line for parallel builds, for example: make build NPROC=8.
 NPROC ?= $(shell nproc)
+SEED ?= 0
 # NPROC ?= 1
 DUMP ?= 1
 TEST ?=
@@ -167,7 +168,7 @@ VERILATOR_FLAGS += \
 	$(addprefix -f ,$(FILELISTS))
 
 DUMP_FILE := $(RUN_OUTPUT_DIR)/$(TOP_MODULE).fst
-RUN_PLUSARGS := $(PLUSARGS)
+RUN_PLUSARGS := $(PLUSARGS) +verilator+seed+$(SEED)
 ifneq ($(TYPE_NORM),RTL)
   ifeq ($(DUMP),1)
     VERILATOR_FLAGS += --trace-fst --trace-structs

@@ -11,4 +11,5 @@ package hax_common_pkg;
   localparam bool FALSE = false;
 
   `include "hax_cmd_seq_base.sv"
+  `include "hax_printer.sv"
 endpackage : hax_common_pkg

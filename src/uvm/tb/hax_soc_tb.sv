@@ -42,7 +42,7 @@ module hax_soc_tb;
   end
 
   initial begin
-    `uvm_info("hax_soc_tb", "Starting hax_soc_tb", UVM_LOW);
+    `uvm_info("hax_soc_tb", $sformatf("Starting hax_soc_tb | seed: %0d", $get_initial_random_seed()), UVM_LOW);
     // uvm_config_db#(virtual clk_if)::set(null, "uvm_test_top.hax_soc_env", "clk_vif", u_hax_soc.u_hax_soc_bind_if.u_clk_if);
     `uvm_info("hax_soc_tb", "Starting UVM test", UVM_LOW);
     run_test();
