@@ -1,14 +1,10 @@
 class rst_seq_item extends uvm_sequence_item;
   rand rst_cmd_e cmd;
   rand rst_sync_mode_e sync_mode;
-  rand int pulse_cycles;
+  rand int unsigned pulse_cycles;
 
   constraint pulse_cycles_c {
-    if (cmd == RST_PULSE) {
-      pulse_cycles inside {[0:`RST_MAX_PULSE_CYCLES]};
-    } else {
-      pulse_cycles == 0;
-    }
+    pulse_cycles inside {[0:`RST_MAX_PULSE_CYCLES]};
   }
 
   `uvm_object_utils_begin(rst_seq_item)
