@@ -161,7 +161,7 @@ jobs:
         uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
-          name: verilator-lint-output-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}
+          name: verilator-lint-output-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}-${{ github.sha }}
           path: .
 
   build:
@@ -222,7 +222,7 @@ jobs:
         uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
-          name: verilator-build-output-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}
+          name: verilator-build-output-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}-${{ github.sha }}
           path: .
 
   run:
@@ -245,7 +245,7 @@ jobs:
         uses: actions/download-artifact@v8.0.2
         continue-on-error: true
         with:
-          name: verilator-build-output-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}
+          name: verilator-build-output-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}-${{ github.sha }}
           path: .
 
       - name: Restore Verilator cache
@@ -276,7 +276,7 @@ jobs:
         uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
-          name: verilator-run-output-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}-${{ matrix.TEST }}
+          name: verilator-run-output-${{ matrix.TOP_MODULE }}-${{ matrix.TYPE }}-${{ matrix.TEST }}-${{ github.sha }}
           path: .
 
   ci-gate:
