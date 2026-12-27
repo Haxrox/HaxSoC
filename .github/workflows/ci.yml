@@ -234,7 +234,7 @@ jobs:
       matrix:
         TOP_MODULE: *top_modules
         TYPE: ["UVM"]
-        TEST: ["hax_soc_base_test", "clk_agent_test", "clk_agent_exploration_test"]
+        TEST: ["hax_soc_base_test", "clk_agent_test", "clk_agent_exploration_test", "rst_agent_test"]
         VERILATOR_VERSION: *verilator_versions
     steps:
       - uses: actions/checkout@v7
